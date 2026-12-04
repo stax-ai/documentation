@@ -16,7 +16,7 @@ At a high level, you will work with endpoints that:
 - **Work with parsed transactions** – Retrieve and adjust the line items that will power your trust reports.
 
 This page focuses on **typical workflows** and how the endpoints fit together.
-For exact request/response shapes, see the **API Reference → Trust Accounting API** tab in the navigation.
+For exact request/response shapes, see the **API Reference** tab.
 
 ## Common workflows
 
@@ -50,7 +50,6 @@ Example:
 curl https://api.stax.ai/document/upload \
   -X POST \
   -H "Authorization: Bearer sk_test_123" \
-  -H "email: developer@example.com" \
   -F "files=@statement.pdf"
 ```
 
@@ -66,7 +65,7 @@ Once a document is uploaded and parsed, you link it into the TPA model:
 - `POST /tpa/statement/attach` – attach a statement to a document by providing:
   - `docId` – the document you uploaded.
   - `planId` and `accountNumber` – which plan and account this statement belongs to.
-- `GET /tpa/statement/list` – list existing statements, optionally filtered by `planId` or `accountId`.
+- `POST /tpa/statement/list` – list existing statements, optionally filtered by `planId` or `accountId`.
 - `POST /tpa/statement/confirm` – confirm (lock) a statement by `statementId` once you are satisfied
   with the parsed result.
 
@@ -77,7 +76,7 @@ for trust reporting and downstream spreadsheets.
 
 Parsed line items from the statement are exposed via the **TPA transaction** endpoints:
 
-- `GET /tpa/transaction/list` – list `TpaTransaction` records for a given `statementId`.
+- `POST /tpa/transaction/list` – list `TpaTransaction` records for a given `statementId`.
 - `POST /tpa/transaction/create` – create or adjust a transaction associated with a statement.
 
 Each `TpaTransaction` includes details such as:
@@ -94,34 +93,9 @@ spreadsheets.
 
 ### Authentication
 
-All requests must be authenticated using:
+API key calls send `Authorization: Bearer {apiKey}` (`ApiKeyAuth`). Session calls send the `userId` and `authToken` cookies, or `x-user-id` and `x-auth-token`. See [Authentication](/trust-accounting/authentication).
 
-- `Authorization: Bearer {apiKey}`
-- `email: user@example.com`
-
-This corresponds to the `bearerAuth` security scheme in the OpenAPI definition (alongside internal
-schemes such as `cookieAuth` and `moduleAuth`). See the **Authentication** page for more details
-and best practices.
-
-### Idempotency
-
-For operations that **create or modify** resources (for example, creating transactions), we recommend you
-use an **idempotency key** to safely retry requests without accidentally duplicating work.
-
-Although the exact header name and behavior are defined in the API Reference, a typical pattern looks like:
-
-```bash
-curl https://api.stax.ai/trust/transactions \
-  -X POST \
-  -H "Authorization: Bearer sk_test_123" \
-  -H "email: developer@example.com" \
-  -H "Idempotency-Key: onboarding-123-deposit-1" \
-  -H "Content-Type: application/json" \
-  -d '{ ... }'
-```
-
-Check each endpoint’s documentation to confirm whether idempotency is supported and how conflicts are
-reported.
+The specification does not define an idempotency header. Check whether a create already landed before you send it again.
 
 ### Pagination and filtering
 
@@ -134,7 +108,7 @@ The exact parameters differ by endpoint and are fully documented in the generate
 
 ## Where to go next
 
-- Use the **API Reference → Trust Accounting API** tab for detailed request/response schemas.
+- Use the **API Reference** tab for detailed request and response schemas.
 - Review the **Data model** page to understand the entities you are working with.
 - See **Limits & performance** for guidance on rate limits, retries, and bulk operations.
 

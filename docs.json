@@ -1,7 +1,7 @@
 {
   "$schema": "https://mintlify.com/docs.json",
   "theme": "mint",
-  "name": "Stax API Reference",
+  "name": "Stax API",
   "colors": {
     "primary": "#00C1EF",
     "light": "#00C1EF",
@@ -9,45 +9,110 @@
   },
   "favicon": "/favicon.svg",
   "navigation": {
-    "tabs": [
+    "products": [
       {
-        "tab": "Guides",
-        "groups": [
+        "product": "Trust Accounting",
+        "description": "Parse brokerage statements into plans, accounts, and transactions.",
+        "icon": "building-columns",
+        "tabs": [
           {
-            "group": "Getting started",
-            "pages": [
-              "index"
+            "tab": "Guides",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "Getting started",
+                "pages": [
+                  "index",
+                  "trust-accounting/index",
+                  "trust-accounting/authentication"
+                ]
+              },
+              {
+                "group": "Using the API",
+                "pages": [
+                  "trust-accounting/api-endpoints",
+                  "trust-accounting/data-model",
+                  "trust-accounting/limits"
+                ]
+              }
             ]
           },
           {
-            "group": "Trust Accounting",
-            "pages": [
-              "trust-accounting/index",
-              "trust-accounting/authentication",
-              "trust-accounting/api-endpoints",
-              "trust-accounting/data-model",
-              "trust-accounting/limits"
-            ]
+            "tab": "API Reference",
+            "icon": "square-terminal",
+            "openapi": {
+              "source": "api-reference/trust-accounting/openapi.json",
+              "directory": "trust-accounting-api-reference"
+            }
           }
         ]
       },
       {
-        "tab": "API Reference",
-        "groups": [
+        "product": "Trust Accounting v2",
+        "description": "The v2 Trust Accounting API, vendored from stax-api-v2.",
+        "icon": "flask",
+        "tabs": [
           {
-            "group": "Trust Accounting API",
+            "tab": "Guides",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "Getting started",
+                "pages": [
+                  "index",
+                  "trust-accounting-v2/index",
+                  "trust-accounting-v2/authentication"
+                ]
+              },
+              {
+                "group": "Using the API",
+                "pages": [
+                  "trust-accounting-v2/api-endpoints",
+                  "trust-accounting-v2/data-model",
+                  "trust-accounting-v2/limits"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API Reference",
+            "icon": "square-terminal",
             "openapi": {
-              "source": "/api-reference/openapi.json",
-              "directory": "ta-api-reference"
+              "source": "api-reference/trust-accounting-v2/openapi.public.json",
+              "directory": "trust-accounting-v2-api-reference"
+            }
+          }
+        ]
+      },
+      {
+        "product": "CX",
+        "description": "The CX API, vendored from cx-api.",
+        "icon": "users",
+        "tabs": [
+          {
+            "tab": "Guides",
+            "icon": "book-open",
+            "groups": [
+              {
+                "group": "Getting started",
+                "pages": [
+                  "index",
+                  "cx/authentication"
+                ]
+              }
+            ]
+          },
+          {
+            "tab": "API Reference",
+            "icon": "square-terminal",
+            "openapi": {
+              "source": "api-reference/cx/swagger.json",
+              "directory": "cx-api-reference"
             }
           }
         ]
       }
-    ],
-    "global": {
-      "anchors": [
-      ]
-    }
+    ]
   },
   "logo": {
     "light": "/logo/light.svg",
@@ -68,21 +133,14 @@
   },
   "contextual": {
     "options": [
-     "copy",
-     "view",
-     "chatgpt",
-     "claude",
-     "perplexity",
-     "mcp",
-     "cursor",
-     "vscode"
-   ]
-  },
-  "footer": {
-    "socials": {
-      "x": "https://x.com/mintlify",
-      "github": "https://github.com/mintlify",
-      "linkedin": "https://linkedin.com/company/mintlify"
-    }
+      "copy",
+      "view",
+      "chatgpt",
+      "claude",
+      "perplexity",
+      "mcp",
+      "cursor",
+      "vscode"
+    ]
   }
 }

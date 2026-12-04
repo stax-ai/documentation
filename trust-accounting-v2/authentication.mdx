@@ -1,0 +1,52 @@
+---
+title: "Authentication"
+description: "Authenticate Trust Accounting v2 requests with an API key."
+---
+
+## Overview
+
+Trust Accounting v2 authenticates with the `apiKey` security scheme. Send the key on every request:
+
+```http
+Authorization: Bearer <key>
+```
+
+Each key belongs to one user on one team. Requests act on that team and are recorded against that user. A key has scopes, such as `document:read`, chosen when it is created. A call succeeds when the key has the scope the endpoint requires and the key's owner still has that permission on the team.
+
+## Create a key
+
+1. Open the [Stax dashboard](https://my.stax.ai).
+2. Go to **Settings → Account → Developer**.
+
+A key is shown once, when it is created. Store it in a secrets manager or server-side environment variable. Revoke it from the same page.
+
+Keep keys off frontend apps, mobile apps, and client-side logs. Use a separate key for each environment you run.
+
+## Example request
+
+`STAX_API_HOST` is the host for this API. The OpenAPI document lists paths relative to that host.
+
+```bash
+curl "$STAX_API_HOST/tpa/plan/list" \
+  -H "Authorization: Bearer $STAX_API_KEY"
+```
+
+## Error bodies
+
+JSON responses use HTTP `200`. Read the `success` field.
+
+A failed authentication looks like this:
+
+```json
+{ "success": false, "error": "A human-readable message", "authError": true }
+```
+
+`authError: true` means the key is missing, revoked, or expired, or the endpoint is not available to API keys. A key that lacks the required scope, or whose owner has lost that permission, returns `success: false` and an `error` string, without `authError`.
+
+The error body matches the `ErrorEnvelope` schema in the API Reference. Endpoints that stream a file still return that JSON body when the call fails.
+
+## Key handling
+
+- Store keys on the server. Rotate a key that may have leaked, and revoke the old one.
+- Log a short non-sensitive prefix if you need to identify a key in a log line. Leave the rest of the key out of logs.
+- Call the API over HTTPS.

@@ -1,0 +1,22 @@
+apiVersion: vendir.k14s.io/v1alpha1
+kind: Config
+minimumRequiredVersion: 0.46.0
+directories:
+- path: api-reference/trust-accounting-v2
+  contents:
+  - path: .
+    git:
+      url: git@github.com:stax-ai/stax-api-v2.git
+      ref: origin/main
+    includePaths:
+    - internal/server/openapi/openapi.public.json
+    newRootPath: internal/server/openapi
+- path: api-reference/cx
+  contents:
+  - path: .
+    git:
+      url: git@github.com:stax-ai/cx-api.git
+      ref: origin/master
+    includePaths:
+    - cmd/docs/swagger.json
+    newRootPath: cmd/docs

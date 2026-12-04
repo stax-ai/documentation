@@ -1,0 +1,68 @@
+---
+title: "API endpoints"
+description: "The Trust Accounting workflow, from plans and uploads through parsed transactions."
+---
+
+## Overview
+
+These guides follow one workflow: represent the plan, upload a statement, attach the parsed result, and read the transactions. Request and response fields for each operation are in the **API Reference** tab.
+
+Every JSON call uses `Authorization: Bearer <key>`. See [Authentication](/trust-accounting-v2/authentication).
+
+## 1. Create a plan and an account
+
+Create the plan first:
+
+- `POST /tpa/plan/create` — body field `plan`. `internalPlanId`, `planName`, `endMm`, and `endDd` are required, and `active` must be `true`. The call fails when that `internalPlanId` already exists on the team. To create or update many plans, use `POST /tpa/plan/import`.
+- `GET /tpa/plan/get` and `GET /tpa/plan/list` — read plans back. List results are paged and sorted by name.
+
+Then create the brokerage account:
+
+- `POST /tpa/account/create` — body field `account`. `planId`, `number`, and `provider` are required. `number` must be unused on that plan. A provider the team has not used before is created and returned.
+- `GET /tpa/account/get` and `POST /tpa/account/list` — read accounts back.
+
+Keep the plan id and account number. Statement attach uses them from the document's metadata.
+
+## 2. Upload the statement
+
+- `POST /document/upload` — `multipart/form-data` with up to 10 file parts. Optional text fields: `stackId`, `source`, `importKey`, and `metadata` (a JSON array of `{key, value}` applied to every file).
+
+```bash
+curl "$STAX_API_HOST/document/upload" \
+  -X POST \
+  -H "Authorization: Bearer $STAX_API_KEY" \
+  -F "files=@statement.pdf"
+```
+
+- `GET /document/get` — fetch the document. `statement=true` includes the linked statement. `minimal`, `presigned`, and `fields` change how much of the document comes back.
+
+## 3. Attach and approve the statement
+
+- `POST /tpa/statement/attach` — body field `docId`. Stax reads the document's plan id, account number, and period, then creates the statement or updates the one already covering that account and period. The plan and account must already exist. If the matching statement is approved, the response includes `requireForce: true` and the existing statement. Send `force: true` to overwrite it.
+- `POST /tpa/statement/list` — one page of statements for a plan year, with reconciliation state. `planYear` is required unless you pass `statementIds`.
+- `POST /tpa/statement/confirm` — approve a statement by its id. Reconciliation problems are cleared, and the statement stays locked until `POST /tpa/statement/unconfirm`. With `source: tpa`, the statement is also marked approved through the client approval flow (`clientConfirmed`).
+
+## 4. Read and adjust transactions
+
+- `POST /tpa/transaction/list` — one page of transactions, oldest first. Filters are optional. `statementId` limits the page to one statement. `resultLimit` defaults to 100 and caps at 1000. `resultOffset` defaults to 0.
+- `POST /tpa/transaction/create` — add a transaction to a statement. Omit `txSubType` to let the statement's classification rules set one. The statement is re-reconciled after the write.
+
+Each transaction includes `date`, `description`, `amount`, `txType`, `txSubType`, `page`, and `confidence` when those values are set. Statement fields `beginningBalance`, `endingBalance`, `tx` (`ModelsStatementTx`), and `diff` (`ModelsStatementDiff`) are the period totals.
+
+## 5. Compile a workbook
+
+- `POST /tpa/sheets/compile` — compile a plan year's workbooks from one template or from every active template. Each workbook is filed as a document in that template's output stack.
+- `POST /tpa/sheets/status` — progress for a compile.
+- `POST /tpa/sheets/template/list` — the workbook templates.
+
+## Responses
+
+JSON endpoints return HTTP `200`. Check `success` before reading the rest of the body. A `false` value carries `error`, and authentication failures also set `authError`. File downloads and exports stream the file when they succeed and use the same JSON error body when they fail.
+
+List operations document their own filters. Statement lists use `page` and `pageSize`. Transaction lists use `resultLimit` and `resultOffset`.
+
+## Where to go next
+
+- [Data model](/trust-accounting-v2/data-model) — how plans, accounts, statements, and transactions refer to each other.
+- [Limits and performance](/trust-accounting-v2/limits) — upload size, pages, and retries.
+- The **API Reference** tab — every operation and schema, including documents, stacks, and reports.

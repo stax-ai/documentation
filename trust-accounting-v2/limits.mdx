@@ -1,0 +1,50 @@
+---
+title: "Limits and performance"
+description: "Upload limits, pagination, and how to retry Trust Accounting requests."
+---
+
+## Overview
+
+The Trust Accounting API does not enforce rate limits yet. Design around the payload and page sizes the operations document, and treat writes as something you may need to check before you send them again.
+
+## Uploads
+
+`POST /document/upload` accepts:
+
+- Up to 10 file parts in one request.
+- Up to 500 MB for each file.
+- Up to 1 GB for the whole request.
+
+A larger batch belongs in several upload calls.
+
+## Pagination
+
+List operations return one page. Use the parameters that operation documents:
+
+- `POST /tpa/statement/list` uses `page` (default 1) and `pageSize` (default 25, maximum 100). `planYear` is required unless you pass `statementIds`.
+- `POST /tpa/transaction/list` uses `resultLimit` (default 100, maximum 1000) and `resultOffset` (default 0).
+- `GET /tpa/plan/list` and `POST /tpa/account/list` return one page and document their own filters.
+
+Ask for the page you need. A smaller page is easier to retry when a call fails.
+
+## Responses and files
+
+JSON endpoints return HTTP `200` and a `success` field. Downloads and exports stream the file when `success` would have been true, and they return the JSON error body when the call fails.
+
+Unset ids and dates are left out of the body. Treat a missing field as unset.
+
+## Retries
+
+The API does not define an idempotency key. Sending `POST /tpa/plan/create`, `POST /tpa/account/create`, or `POST /tpa/transaction/create` again can create a second record, or it can fail because the identifier is already in use.
+
+Before you retry a create:
+
+- Plans: `internalPlanId` must be unused, and a repeat with the same id fails.
+- Accounts: `number` must be unused on that plan.
+- Transactions: look up the statement's transactions and see whether the line is already there.
+
+Network failures and a `success: false` body are both reasons to stop and inspect the error before sending the same write again. `authError: true` means the key needs to be replaced or the call is not available to API keys. Fix that before retrying.
+
+## Environments
+
+Use a separate API key for each environment, and run the upload, attach, and approve workflow in a non-production team before you point it at live plans. Throughput and latency figures for your account come from your Stax representative.
