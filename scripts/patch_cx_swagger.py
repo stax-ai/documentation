@@ -92,12 +92,13 @@ HIDDEN_PATH_PREFIXES = (
     "/analytics",
     "/health",
     "/oauth",
+    "/community",
 )
 
 # Operations carrying one of these tags are dropped even when their path is
 # outside the prefixes above. The misc tag, for example, covers /_changelog,
 # /demo, /render, and /{app}/{os}/_version as well as /misc.
-HIDDEN_TAGS = frozenset({"misc", "auto", "email"})
+HIDDEN_TAGS = frozenset({"misc", "auto", "email", "community", "cp", "track"})
 
 
 def is_hidden_path(path: str) -> bool:
