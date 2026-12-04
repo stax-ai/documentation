@@ -11,8 +11,8 @@ script patches the host and auth scheme, then converts the result to OpenAPI
 3.0 with swagger2openapi.
 
 `vendir sync` overwrites the file with the upstream Swagger 2.0 document, so
-run this script after every sync (scripts/sync-specs.sh does both). If the file
-is already OpenAPI 3, the script does nothing.
+run this script after every sync (scripts/sync-specs.sh does both). The path
+filter runs on every invocation, including when the file is already OpenAPI 3.
 """
 
 import json
@@ -88,15 +88,38 @@ HIDDEN_PATH_PREFIXES = (
     "/iam",
     "/sys",
     "/developers",
+    "/admin",
+    "/analytics",
+    "/health",
+    "/oauth",
 )
 
+# Operations carrying one of these tags are dropped even when their path is
+# outside the prefixes above. The misc tag, for example, covers /_changelog,
+# /demo, /render, and /{app}/{os}/_version as well as /misc.
+HIDDEN_TAGS = frozenset({"misc", "auto", "email"})
 
-def is_hidden(path: str) -> bool:
+
+def is_hidden_path(path: str) -> bool:
     return any(path == p or path.startswith(p + "/") for p in HIDDEN_PATH_PREFIXES)
 
 
 def hide_paths(spec: dict) -> dict:
-    spec["paths"] = {p: v for p, v in spec["paths"].items() if not is_hidden(p)}
+    kept = {}
+    for path, path_item in spec["paths"].items():
+        if is_hidden_path(path):
+            continue
+        operations = {
+            method: operation
+            for method, operation in path_item.items()
+            if not (
+                method in HTTP_METHODS
+                and HIDDEN_TAGS.intersection(operation.get("tags") or [])
+            )
+        }
+        if any(method in HTTP_METHODS for method in operations):
+            kept[path] = operations
+    spec["paths"] = kept
     return spec
 
 
