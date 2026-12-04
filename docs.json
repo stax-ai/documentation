@@ -48,43 +48,6 @@
         ]
       },
       {
-        "product": "Trust Accounting v2",
-        "description": "The v2 Trust Accounting API, vendored from stax-api-v2.",
-        "icon": "flask",
-        "tabs": [
-          {
-            "tab": "Guides",
-            "icon": "book-open",
-            "groups": [
-              {
-                "group": "Getting started",
-                "pages": [
-                  "index",
-                  "trust-accounting-v2/index",
-                  "trust-accounting-v2/authentication"
-                ]
-              },
-              {
-                "group": "Using the API",
-                "pages": [
-                  "trust-accounting-v2/api-endpoints",
-                  "trust-accounting-v2/data-model",
-                  "trust-accounting-v2/limits"
-                ]
-              }
-            ]
-          },
-          {
-            "tab": "API Reference",
-            "icon": "square-terminal",
-            "openapi": {
-              "source": "api-reference/trust-accounting-v2/openapi.public.json",
-              "directory": "trust-accounting-v2-api-reference"
-            }
-          }
-        ]
-      },
-      {
         "product": "CX",
         "description": "The CX API, vendored from cx-api.",
         "icon": "users",

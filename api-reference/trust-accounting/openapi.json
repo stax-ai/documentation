@@ -764,7 +764,7 @@
                 "op": {
                   "type": "string"
                 },
-                "value": true
+                "value": {}
               },
               "additionalProperties": true
             }
@@ -781,7 +781,7 @@
                 "field": {
                   "type": "string"
                 },
-                "value": true
+                "value": {}
               },
               "additionalProperties": true
             }

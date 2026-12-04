@@ -34,7 +34,7 @@ The preview runs at `http://localhost:3000`.
 ./scripts/sync-specs.sh
 ```
 
-The script runs `vendir sync`, then `scripts/patch_cx_swagger.py`. The upstream CX Swagger points at `localhost:8081` and does not define the `ApiKeyAuth` scheme its routes use, so the patch sets the host to `api.cx.stax.ai` and defines `ApiKeyAuth` as the `x-api-key` header. Run the script instead of bare `vendir sync`, which would restore the unpatched CX spec.
+The script runs `vendir sync`, then `scripts/patch_cx_swagger.py`. The upstream CX spec is Swagger 2.0, which Mintlify does not load. It also points at `localhost:8081` and does not define the `ApiKeyAuth` scheme its routes use. The patch script sets the host to `api.cx.stax.ai`, defines `ApiKeyAuth` as the `x-api-key` header, fills in empty response objects, and converts the result to OpenAPI 3.0 with `swagger2openapi`. Run the script instead of bare `vendir sync`, which would restore the unpatched Swagger 2.0 file.
 
 Commit the updated specs and `vendir.lock.yml`. Do not edit vendored specs by hand; the next sync replaces them. Change the patch script instead.
 
