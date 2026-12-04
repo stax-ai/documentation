@@ -1,0 +1,58 @@
+---
+title: "Trust Accounting v2 overview"
+description: "What the Trust Accounting v2 API does and how an integration uses it."
+---
+
+## What is Trust Accounting v2?
+
+Trust Accounting v2 takes scanned brokerage statements, parses them into structured data, and gives you the plans, accounts, statements, and transactions used to produce trust reports. It is a different contract from the current Trust Accounting API.
+
+A typical integration:
+
+- Creates a **plan** and the **brokerage accounts** inside it.
+- Uploads brokerage statements as **documents**.
+- Attaches each document to the matching plan and account, which creates a **statement**.
+- Reads the parsed **transactions**, balances, and summaries.
+- Compiles a plan-year workbook when the statements are ready.
+
+The same API also covers documents, stacks, connections, and reports. Those operations are listed in the **API Reference** tab. These guides follow the trust-reporting workflow.
+
+## Core concepts
+
+- **Plan** (`ModelsPlan`): a retirement or trust plan, identified by your `internalPlanId` and by Stax's plan id.
+- **Account**: a brokerage account on a plan, identified by provider and account number.
+- **Document** (`ModelsDocument`): an uploaded file, usually a PDF statement.
+- **Statement** (`ModelsStatement`): the parsed statement for one account and period, including balances and the `tx` summary.
+- **Transaction** (`ModelsTransaction`): one line parsed from a statement.
+
+Schemas for these objects are in the **API Reference** tab.
+
+## How the pieces connect
+
+```mermaid
+flowchart LR
+  source["Scanned brokerage statements"] --> documents["Document upload"]
+  documents --> statements["Statements"]
+  plans["Plans and accounts"] --> statements
+  statements --> transactions["Transactions"]
+  transactions --> workbooks["Plan-year workbooks"]
+```
+
+## Authentication at a glance
+
+Send an API key on every request:
+
+```http
+GET /tpa/plan/list HTTP/1.1
+Host: <api-host>
+Authorization: Bearer <key>
+```
+
+The key belongs to one user on one team. Create it in Stax under **Settings → Account → Developer**. Details are on the [Authentication](/trust-accounting-v2/authentication) page.
+
+## Next steps
+
+- [Authentication](/trust-accounting-v2/authentication) — API keys, scopes, and error bodies.
+- [API endpoints](/trust-accounting-v2/api-endpoints) — the statement workflow.
+- [Data model](/trust-accounting-v2/data-model) — entities and identifiers.
+- [Limits and performance](/trust-accounting-v2/limits) — payload sizes, pagination, and retries.

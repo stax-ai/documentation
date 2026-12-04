@@ -1,43 +1,83 @@
-# Mintlify Starter Kit
+# Stax API documentation
 
-Use the starter kit to get your docs deployed and ready to customize.
+Guides and generated API references for the Stax APIs. The site is a [Mintlify](https://mintlify.com) project configured in `docs.json`.
 
-Click the green **Use this template** button at the top of this repo to copy the Mintlify starter kit. The starter kit contains examples with
+## Products
 
-- Guide pages
-- Navigation
-- Customizations
-- API reference pages
-- Use of popular components
+| Product | Guides | OpenAPI specification | Generated reference directory |
+| --- | --- | --- | --- |
+| Trust Accounting | `trust-accounting/` | `api-reference/trust-accounting/openapi.json` | `trust-accounting-api-reference` |
+| Trust Accounting v2 | `trust-accounting-v2/` | `api-reference/trust-accounting-v2/openapi.public.json` | `trust-accounting-v2-api-reference` |
+| CX | `cx/` | `api-reference/cx/swagger.json` | `cx-api-reference` |
 
-**[Follow the full quickstart guide](https://starter.mintlify.com/quickstart)**
+The current spec lives in this repository. The v2 spec is vendored from `stax-ai/stax-api-v2`. The CX spec is vendored from `stax-ai/cx-api`. CX has a single guide, `cx/authentication`, that explains how to get an API key.
 
-## Development
+## Local preview
 
-Install the [Mintlify CLI](https://www.npmjs.com/package/mint) to preview your documentation changes locally. To install, use the following command:
+Install the Mintlify CLI and start it from this directory:
 
-```
+```bash
 npm i -g mint
-```
-
-Run the following command at the root of your documentation, where your `docs.json` is located:
-
-```
 mint dev
 ```
 
-View your local preview at `http://localhost:3000`.
+The preview runs at `http://localhost:3000`.
 
-## Publishing changes
+## Update vendored specs
 
-Install our GitHub app from your [dashboard](https://dashboard.mintlify.com/settings/organization/github-app) to propagate changes from your repo to your deployment. Changes are deployed to production automatically after pushing to the default branch.
+[vendir](https://carvel.dev/vendir/) config is `vendir.yml`. It vendors two specs:
 
-## Need help?
+- `api-reference/trust-accounting-v2/openapi.public.json` from `stax-ai/stax-api-v2` at `internal/server/openapi/openapi.public.json`.
+- `api-reference/cx/swagger.json` from `stax-ai/cx-api` at `cmd/docs/swagger.json`.
 
-### Troubleshooting
+```bash
+./scripts/sync-specs.sh
+```
 
-- If your dev environment isn't running: Run `mint update` to ensure you have the most recent version of the CLI.
-- If a page loads as a 404: Make sure you are running in a folder with a valid `docs.json`.
+The script runs `vendir sync`, then `scripts/patch_cx_swagger.py`. The upstream CX Swagger points at `localhost:8081` and does not define the `ApiKeyAuth` scheme its routes use, so the patch sets the host to `api.cx.stax.ai` and defines `ApiKeyAuth` as the `x-api-key` header. Run the script instead of bare `vendir sync`, which would restore the unpatched CX spec.
 
-### Resources
-- [Mintlify documentation](https://mintlify.com/docs)
+Commit the updated specs and `vendir.lock.yml`. Do not edit vendored specs by hand; the next sync replaces them. Change the patch script instead.
+
+## Checks
+
+```bash
+python3 -m json.tool docs.json >/dev/null
+python3 -m json.tool api-reference/trust-accounting/openapi.json >/dev/null
+python3 -m json.tool api-reference/trust-accounting-v2/openapi.public.json >/dev/null
+python3 -m json.tool api-reference/cx/swagger.json >/dev/null
+mint broken-links
+```
+
+## Add an API
+
+1. Add `api-reference/<slug>/openapi.json`.
+2. Add a guide directory, `<slug>/`, with `index`, `authentication`, `api-endpoints`, `data-model`, and `limits` pages. Describe only behavior that file defines.
+3. Add a product in `docs.json` with **Guides** and **API Reference** tabs. Point the API Reference tab at the spec:
+
+```json
+{
+  "product": "Example API",
+  "description": "One sentence about this API.",
+  "icon": "book-open",
+  "tabs": [
+    {
+      "tab": "Guides",
+      "groups": [
+        {
+          "group": "Getting started",
+          "pages": ["index", "example/index", "example/authentication"]
+        }
+      ]
+    },
+    {
+      "tab": "API Reference",
+      "openapi": {
+        "source": "api-reference/example/openapi.json",
+        "directory": "example-api-reference"
+      }
+    }
+  ]
+}
+```
+
+`source` and `directory` have no leading slash, and `directory` is unique across products. Add a card on `index.mdx` that links to the new overview. For a spec that lives in another repository, add a `directories` entry to `vendir.yml` instead of committing a hand-copied file.

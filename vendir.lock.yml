@@ -1,0 +1,21 @@
+apiVersion: vendir.k14s.io/v1alpha1
+directories:
+- contents:
+  - git:
+      commitTitle: 'feat(config): S3_ENDPOINT, S3_PUBLIC_ENDPOINT and ELASTICSEARCH_INDEX_PREFIX
+        for local dev (#17)...'
+      sha: 289b3fd62c2aac5459174395fe40f29347714d3c
+      tags:
+      - v0.1.0-rc.43
+    path: .
+  path: api-reference/trust-accounting-v2
+- contents:
+  - git:
+      commitTitle: 'fix(clients): GET and pulse leave out the plan and project counts
+        they never count (ENG-10061) (#1168)...'
+      sha: bbc4f17eabfc14ff4e8fca1b791377b57970f881
+      tags:
+      - rc-20261204.bbc4f17
+    path: .
+  path: api-reference/cx
+kind: LockConfig

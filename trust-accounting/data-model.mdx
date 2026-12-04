@@ -53,11 +53,11 @@ Represents a parsed brokerage statement attached to a plan and account.
   `endingBalance`, `reconciles`, `tx`, `diff`, `errors`, `confidence`.
 - **Usage**:
   - Attach statements to documents with `POST /tpa/statement/attach`.
-  - List statements with `GET /tpa/statement/list`.
+  - List statements with `POST /tpa/statement/list`.
   - Confirm (lock) a statement with `POST /tpa/statement/confirm` when you are ready to rely on the results.
 - **Reporting**:
-  - Fields such as `beginningBalance`, `endingBalance`, and `tx` (`TransactionSummary`) are key inputs
-    into your trust report spreadsheets.
+  - Fields such as `beginningBalance`, `endingBalance`, and `tx` are key inputs
+    into your trust report spreadsheets. `tx` and `diff` are objects of numbers on the statement.
 
 ### TpaTransaction
 
@@ -67,20 +67,13 @@ Represents a single parsed line item from a brokerage statement.
   `accountNumber`, `statement`, `row`, `planYear`, `page`, `date`, `description`, `amount`,
   `txType`, `txSubType`, `confidence`, `history`.
 - **Usage**:
-  - Retrieve transactions for a statement with `GET /tpa/transaction/list`.
+  - Retrieve transactions for a statement with `POST /tpa/transaction/list`.
   - Create or adjust transactions with `POST /tpa/transaction/create` (for example, to fix parsing errors
     or add missing activity).
 
-### TransactionSummary and TransactionDiff
+### Statement totals
 
-Attached to `TpaStatement` as `tx` and `diff`:
-
-- **TransactionSummary** summarizes totals like `deposits`, `withdrawals`, `income`, `fees`, `transfers`,
-  `purchases`, and more.
-- **TransactionDiff** (see the API Reference) highlights differences between expected and parsed activity.
-
-These derived objects make it easier to build trust report spreadsheets and reconciliation views without
-recomputing aggregates yourself.
+`tx` and `diff` sit on `TpaStatement`. Each is an object whose values are numbers, such as deposits, withdrawals, income, fees, transfers, and purchases. The API Reference shows the shape on `TpaStatement`.
 
 ## Relationships
 
@@ -91,7 +84,7 @@ flowchart LR
   plan[TpaPlan] --> account[TpaAccount]
   account --> statement[TpaStatement]
   statement --> transaction[TpaTransaction]
-  statement --> summary["TransactionSummary/TransactionDiff"]
+  statement --> summary["tx and diff"]
   transaction --> report["Trust report spreadsheets"]
 ```
 
@@ -124,5 +117,5 @@ Across the Trust Accounting API:
 - **TPA transaction endpoints** (`/tpa/transaction/*`) expose `TpaTransaction` data for each statement.
 
 For the exact field names, types, and allowed values, refer to the schemas shown in the
-**API Reference → Trust Accounting API** tab.
+**API Reference** tab.
 

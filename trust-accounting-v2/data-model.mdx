@@ -1,0 +1,76 @@
+---
+title: "Data model"
+description: "Plans, accounts, documents, statements, and transactions in the Trust Accounting API."
+---
+
+## Overview
+
+Trust reporting data hangs off four records: a plan, its brokerage accounts, the uploaded statement documents, and the statements and transactions parsed from those documents. Field names and types are the schemas in the **API Reference** tab. A field that has no value is omitted from the response.
+
+## Plan
+
+`ModelsPlan` is a plan on the team.
+
+Fields you will set or read often: `_id`, `planName`, `planType`, `internalPlanId`, `pensionProId`, `endMm`, `endDd`, `effectiveDate`, `active`, `directory`, `notes`, `status`, and `lastModified`.
+
+- Create one with `POST /tpa/plan/create`. The `plan` object requires `internalPlanId`, `planName`, `endMm`, `endDd`, and `active: true`.
+- Read them with `GET /tpa/plan/get` and `GET /tpa/plan/list`.
+
+`internalPlanId` is your identifier and must be unique on the team. `_id` is the Stax plan id used as `planId` on accounts and statements.
+
+## Account
+
+An account is one brokerage account on a plan. Create it with `POST /tpa/account/create`. The `account` object requires `planId`, `number`, and `provider`. `payee` and `accountType` are optional. `accountType` is `brokerage` by default, or `ignore`.
+
+Read accounts with `GET /tpa/account/get` and `POST /tpa/account/list`.
+
+## Document
+
+`ModelsDocument` is an uploaded file.
+
+- Upload with `POST /document/upload`.
+- Read with `GET /document/get`. Pass `statement=true` to include the linked statement.
+
+The id you pass to statement attach is the document `_id`.
+
+## Statement
+
+`ModelsStatement` is the parsed statement for one account and period.
+
+Fields used for reporting include `_id`, `plan`, `planId`, `account`, `accountNumber`, `document`, `pageCount`, `planYear`, `periodStart`, `periodEnd`, `months`, `beginningBalance`, `endingBalance`, `reconciles`, `tx`, `diff`, `errors`, `confidence`, `confirmed`, and `clientConfirmed`.
+
+- `tx` is a `ModelsStatementTx`: period totals such as `deposits`, `withdrawals`, `income`, `fees`, `transfers`, and `purchases`.
+- `diff` is a `ModelsStatementDiff`: the net amount journal entries moved into each of those buckets.
+
+Create or update a statement with `POST /tpa/statement/attach`. List them with `POST /tpa/statement/list`. Approve one with `POST /tpa/statement/confirm`.
+
+## Transaction
+
+`ModelsTransaction` is one parsed line.
+
+Fields include `_id`, `plan`, `planId`, `account`, `accountNumber`, `statement`, `row`, `planYear`, `page`, `date`, `description`, `amount`, `txType`, `txSubType`, and `confidence`.
+
+List them with `POST /tpa/transaction/list`. Add one with `POST /tpa/transaction/create`.
+
+## Relationships
+
+```mermaid
+flowchart LR
+  plan[Plan] --> account[Account]
+  account --> statement[Statement]
+  document[Document] --> statement
+  statement --> transaction[Transaction]
+  statement --> summary["tx and diff"]
+```
+
+A plan has many accounts. An account has many statements over time. A statement points at the document it was parsed from and has many transactions. `tx` and `diff` on the statement are the period totals; the transactions are the lines.
+
+## Identifiers to store
+
+- `planId` — `ModelsPlan._id`.
+- `internalPlanId` — your plan id.
+- `number` — the account number, unique within the plan, together with `provider`.
+- Document `_id` — passed as `docId` when attaching a statement.
+- Statement `_id` — used to list transactions and to approve the statement.
+
+Store these ids in your own database so you can retry and reconcile without listing the whole team.

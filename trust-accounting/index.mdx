@@ -31,8 +31,8 @@ At a high level, the Trust Accounting domain is built around:
 - **TPA transactions (`TpaTransaction`)**: Line items parsed from the statement (for example, deposits,
   withdrawals, income, fees, transfers, purchases).
 
-You can see the full schemas for these objects in the **API Reference → Trust Accounting API** tab
-(`TpaPlan`, `TpaAccount`, `TpaStatement`, `TpaTransaction`, `TransactionSummary`, and related types).
+You can see the full schemas for these objects in the **API Reference** tab
+(`TpaPlan`, `TpaAccount`, `TpaStatement`, `TpaTransaction`, and related types).
 
 ## How the API fits into your architecture
 
@@ -50,29 +50,19 @@ flowchart LR
   extracted transactions.
 - From there, you can build or download **trust report spreadsheets** based on the parsed data.
 
-For a full list of endpoints and schemas, see the **API Reference → Trust Accounting API** tab in the
-navigation.
+For a full list of endpoints and schemas, see the **API Reference** tab.
 
 ## Authentication at a glance
 
-All Trust Accounting API requests must include:
-
-- `Authorization: Bearer {apiKey}`
-- `email: user@example.com`
-
-This combination authenticates the request and ties it to a specific user identity for auditing.
-For example:
+API key requests send the key in `Authorization`:
 
 ```http
-POST /trust/example HTTP/1.1
+GET /tpa/plan/list HTTP/1.1
 Host: api.stax.ai
 Authorization: Bearer sk_live_xxx
-email: user@example.com
-Content-Type: application/json
 ```
 
-You can find more details, including best practices for key management and environment setup, in
-the **Authentication** page under Trust Accounting.
+Session requests send `userId` and `authToken` cookies, or the `x-user-id` and `x-auth-token` headers. Details are on the [Authentication](/trust-accounting/authentication) page.
 
 ## What you can build
 
@@ -87,8 +77,10 @@ Here are some common product patterns you can implement with the Trust Accountin
 
 To get the most out of the Trust Accounting API, continue with:
 
-- **Authentication** – How to authenticate requests and manage API keys.
-- **API endpoints** – A tour of the key operations and workflows.
-- **Data model** – The entities, relationships, and IDs you will work with.
-- **Limits & performance** – Guidance on rate limits, retries, and performance expectations.
+- [Authentication](/trust-accounting/authentication) — API keys and session credentials.
+- [API endpoints](/trust-accounting/api-endpoints) — the statement workflow.
+- [Data model](/trust-accounting/data-model) — entities and identifiers.
+- [Limits and performance](/trust-accounting/limits) — pagination and retries.
+
+Trust Accounting v2 is a separate API, documented in its own product. Use the reference for the API you are calling.
 
